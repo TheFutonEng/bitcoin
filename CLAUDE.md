@@ -258,6 +258,31 @@ back out of the image you just produced and proves they are byte-identical to
 the tarball that cleared the signature threshold. If the Dockerfile ever starts
 doing something clever, this catches it.
 
+### Dependency updates (Renovate, since 2026-11-28)
+
+`renovate.json` extends `config:recommended` and narrows it to what Renovate
+can finish on its own. The Dependency Dashboard is issue #47.
+
+- **GitHub Actions bumps open as PRs.** They do not touch the image. Before
+  approving, check the new pinned SHA is the upstream tag
+  (`gh api repos/actions/<name>/git/ref/tags/<tag> --jq .object.sha`). PR CI
+  only exercises `ci.yml`; uses in `release.yml` and `rescan.yml` first run
+  at the next release or rescan.
+- **Docker dependencies wait for approval on the dashboard**: the Dockerfile
+  `# syntax=` frontend and the Makefile's `BUILDKIT_IMAGE` (read by a regex
+  manager). Either can change the image bytes, so it needs a new
+  `IMAGE_REVISION` and new canonical digests in `reproducible-digest.txt`,
+  which Renovate cannot produce; an automatic PR could never pass CI. Tick a
+  box only when an image revision is planned, then finish the bump by hand and
+  release.
+- **The distroless runtime and debian verifier pins are disabled.** They are
+  digest-only (`image@sha256:…`, no tag), so Renovate assumes `:latest`. On
+  2026-11-25 that meant proposing distroless `:latest`, the **root** variant
+  (we pin `:nonroot`), and debian trixie for the verifier. Base refreshes stay
+  manual (31.3-2 is the model). If these pins ever gain a tag, revisit this.
+- Not seen by Renovate at all: the cosign pin, scanner versions, and the
+  Bitcoin Core version (bumped with `scripts/bump-version.sh`).
+
 ## Releasing
 
 A release is a signed git tag. Everything else is automatic, and everything that
