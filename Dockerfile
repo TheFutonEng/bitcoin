@@ -14,7 +14,7 @@
 #      handed us at build time".
 #   4. Runtime image has no shell, no package manager, and runs as non-root.
 
-ARG BITCOIN_VERSION=32.1
+ARG BITCOIN_VERSION=32.2
 # The image revision for that Bitcoin version, Debian-style: same upstream
 # binaries, different packaging. The published tag and
 # org.opencontainers.image.version are both BITCOIN_VERSION-IMAGE_REVISION.
@@ -51,7 +51,7 @@ ARG IMAGE_REVISION=1
 # frames rather than aborting; accepted on review, see DEGRADED_OK in
 # check-runtime-deps.sh. Two gates keep it true for future releases: scripts/check-runtime-deps.sh (static, before the build) and
 # tests/test-runtime-libs.sh (runtime, native on each arch in CI).
-ARG RUNTIME_BASE=gcr.io/distroless/base-nossl-debian13@sha256:4006ac92504be607b70de01d1f64f38288c69fcd8faa820f6d3aed266ea32ac5
+ARG RUNTIME_BASE=gcr.io/distroless/base-nossl-debian13@sha256:a6d287ece9070d33e24682f426e24c95f3ee30ca5a5ffc0826d6be87aba0441b
 # Pinned by digest, like the runtime base. This stage is where signatures are
 # actually verified, so a compromised or silently-updated base here is worse
 # than one in the runtime image: a `gpgv` that emits fabricated VALIDSIG lines
